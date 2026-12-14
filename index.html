@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now boarding: Ingmar's feedback flight ✈</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14213d;
+    --paper: #fffaf0;
+    --tomato: #ff5a36;
+    --sun: #ffc93c;
+    --mint: #2ec4b6;
+    --muted: #5c6784;
+    --line: #e6dccb;
+    --mono: "Space Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #4fa9e2 0%, #a9dcfb 45%, #ffe3c2 100%) fixed;
+    padding: 40px 16px 64px;
+    overflow-x: hidden;
+  }
+
+  /* ---------- sky ---------- */
+  .cloud {
+    position: fixed; z-index: 0; pointer-events: none;
+    background: #fff; border-radius: 999px; opacity: .85;
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: ""; position: absolute; background: #fff; border-radius: 50%;
+  }
+  .cloud::before { width: 55%; height: 160%; left: 12%; bottom: 20%; }
+  .cloud::after  { width: 40%; height: 120%; right: 12%; bottom: 25%; }
+  @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+
+  /* ---------- boarding pass ---------- */
+  .pass {
+    position: relative; z-index: 1;
+    max-width: 800px; margin: 0 auto;
+    background: var(--paper);
+    border-radius: 26px;
+    box-shadow: 0 24px 0 -10px rgba(20,33,61,.18), 0 30px 70px rgba(20,33,61,.28);
+    overflow: hidden;
+  }
+  .pass-top { background: var(--ink); color: var(--paper); padding: 22px 28px 26px; }
+  .airline {
+    display: flex; justify-content: space-between; align-items: center;
+    font: 700 12px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase;
+  }
+  .airline .logo { display: flex; gap: 8px; align-items: center; color: var(--sun); }
+  .airline .logo svg { width: 18px; height: 18px; transform: rotate(90deg); fill: currentColor; }
+  .airline .tag { opacity: .6; }
+
+  .route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; margin: 22px 0 18px; }
+  .code { font-weight: 800; font-size: clamp(40px, 9vw, 60px); line-height: .9; letter-spacing: -.02em; }
+  .code small { display: block; font: 400 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-top: 6px; }
+  .code.to { text-align: right; }
+  .track { position: relative; height: 40px; }
+  .track::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 3px dashed rgba(255,250,240,.35);
+  }
+  .track .done {
+    position: absolute; left: 0; top: 50%; height: 3px; margin-top: 0;
+    background: var(--sun); border-radius: 3px; width: 0%;
+    transition: width .7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .plane {
+    position: absolute; top: 50%; left: 0%;
+    width: 34px; height: 34px; margin: -17px 0 0 -6px;
+    color: var(--sun);
+    transition: left .7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .plane svg { width: 100%; height: 100%; transform: rotate(90deg); fill: currentColor; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+  .plane.wobble svg { animation: wobble .6s ease; }
+  @keyframes wobble { 0%,100% { transform: rotate(90deg); } 30% { transform: rotate(78deg) translateY(-3px); } 60% { transform: rotate(100deg); } }
+
+  .details { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding-top: 16px; border-top: 1px solid rgba(255,250,240,.15); }
+  .details div { font: 400 10px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+  .details b { display: block; font: 600 16px/1.2 "Bricolage Grotesque", sans-serif; letter-spacing: 0; text-transform: none; margin-top: 4px; }
+  .details div span { opacity: .6; }
+
+  .perf { position: relative; height: 0; border-top: 3px dashed var(--line); margin: 0 28px; }
+  .perf::after {
+    content: "✂"; position: absolute; left: -6px; top: -15px; font-size: 18px; color: var(--muted);
+    background: var(--paper); padding-right: 4px;
+  }
+
+  /* ---------- content ---------- */
+  .body { padding: 28px 28px 8px; }
+  h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.02; letter-spacing: -.02em; margin: 0 0 14px; font-weight: 800; }
+  h1 mark { background: linear-gradient(transparent 55%, var(--sun) 55%); color: inherit; padding: 0 2px; }
+  .intro { font-size: 18px; line-height: 1.5; margin: 0; }
+  .intro em { font-style: normal; font-weight: 600; }
+
+  form { margin: 0; }
+  .q { margin-top: 34px; border: 0; padding: 0; min-width: 0; }
+  .q-head { display: flex; gap: 12px; align-items: baseline; }
+  .q-num { font: 700 13px/1 var(--mono); color: var(--tomato); letter-spacing: .1em; flex: none; }
+  .q-title { font-size: 22px; font-weight: 800; line-height: 1.15; margin: 0; padding: 0; }
+  .hint { color: var(--muted); font-size: 16px; line-height: 1.45; margin: 6px 0 14px 37px; }
+  .q-body { margin-left: 37px; }
+  .optional { font: 400 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border: 2px solid var(--ink); border-radius: 999px;
+    background: #fff; font-weight: 600; font-size: 16px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .chip span small { font-weight: 400; color: var(--muted); }
+  .chip:hover span { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+  .chip input:checked + span { background: var(--sun); transform: rotate(-2deg); }
+  .chip input:checked + span small { color: var(--ink); }
+  .chip input:focus-visible + span { outline: 3px solid var(--tomato); outline-offset: 3px; }
+
+  .vibes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 420px; }
+  .vibe { position: relative; cursor: pointer; }
+  .vibe input { position: absolute; opacity: 0; pointer-events: none; }
+  .vibe span {
+    display: grid; place-items: center; aspect-ratio: 1;
+    font-size: 30px; background: #fff;
+    border: 2px solid var(--ink); border-radius: 18px; box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .15s;
+  }
+  .vibe:hover span { transform: translateY(-3px) rotate(-4deg); }
+  .vibe input:checked + span { background: var(--sun); transform: translateY(-6px) scale(1.08) rotate(-6deg); }
+  .vibe input:focus-visible + span { outline: 3px solid var(--tomato); outline-offset: 3px; }
+  .captain {
+    margin-top: 14px; display: inline-block;
+    font: 400 14px/1.4 var(--mono); background: var(--ink); color: var(--paper);
+    padding: 8px 12px; border-radius: 10px; min-height: 36px;
+  }
+  .captain::before { content: "🧑‍✈️  "; }
+
+  textarea {
+    display: block; width: 100%;
+    font: 400 17px/1.45 "Bricolage Grotesque", sans-serif; color: var(--ink);
+    background: #fff; border: 2px solid var(--ink); border-radius: 14px;
+    padding: 12px 14px; resize: none; overflow: hidden;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: box-shadow .15s ease;
+  }
+  textarea::placeholder { color: #9aa1b5; }
+  textarea:focus { outline: none; box-shadow: 5px 5px 0 var(--tomato); }
+  textarea.big { min-height: 130px; }
+
+  .altimeter { display: flex; align-items: center; gap: 10px; margin-top: 10px; font: 400 13px/1 var(--mono); color: var(--muted); }
+  .altimeter .bar { flex: 0 0 90px; height: 8px; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; background: #fff; }
+  .altimeter .bar i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .3s ease; }
+
+  .small-print {
+    margin: 36px 0 0; padding: 14px 16px;
+    border: 2px dashed var(--line); border-radius: 14px;
+    font-size: 15px; line-height: 1.5; color: var(--muted);
+  }
+  .small-print b { color: var(--ink); }
+
+  .actions { padding: 24px 28px 8px; }
+  .land {
+    width: 100%; cursor: pointer;
+    font: 800 22px/1 "Bricolage Grotesque", sans-serif; color: #fff;
+    background: var(--tomato); border: 2px solid var(--ink); border-radius: 16px;
+    padding: 18px; box-shadow: 5px 5px 0 var(--ink);
+    transition: transform .1s ease, box-shadow .1s ease;
+  }
+  .land:hover { transform: translate(-1px,-1px); box-shadow: 6px 6px 0 var(--ink); }
+  .land:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--ink); }
+  .land:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  .land[disabled] { opacity: .7; cursor: progress; }
+  .error { min-height: 24px; margin: 12px 0 0; color: var(--tomato); font-weight: 600; text-align: center; }
+  .shake { animation: shake .4s ease; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  .stub {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    margin-top: 18px; padding: 18px 28px 22px; border-top: 3px dashed var(--line);
+  }
+  .barcode {
+    flex: 1; height: 44px; max-width: 260px;
+    background: repeating-linear-gradient(90deg,
+      var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px,
+      var(--ink) 8px 11px, transparent 11px 13px, var(--ink) 13px 14px, transparent 14px 17px);
+  }
+  .stub p { margin: 0; font: 400 10px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: right; }
+
+  /* ---------- landed ---------- */
+  .landed { display: none; padding: 40px 28px 20px; text-align: center; }
+  .pass.is-landed .landed { display: block; }
+  .pass.is-landed form, .pass.is-landed .intro-wrap { display: none; }
+  .stamp {
+    display: inline-block; margin: 6px 0 22px;
+    font: 800 38px/1 "Bricolage Grotesque", sans-serif; letter-spacing: .02em; text-transform: uppercase;
+    color: var(--tomato); border: 5px solid var(--tomato); border-radius: 14px; padding: 12px 22px;
+    transform: rotate(-7deg); animation: stamp .45s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes stamp { from { transform: scale(2.4) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(-7deg); opacity: 1; } }
+  .landed h2 { font-size: 30px; margin: 0 0 10px; }
+  .landed p { font-size: 18px; line-height: 1.5; margin: 0 auto 10px; max-width: 460px; }
+  .landed .fine { font: 400 13px/1.5 var(--mono); color: var(--muted); margin-top: 18px; }
+
+  .confetti { position: fixed; top: -40px; z-index: 5; pointer-events: none; font-size: 26px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+  .footer { position: relative; z-index: 1; text-align: center; margin-top: 26px; font: 400 12px/1.5 var(--mono); color: rgba(20,33,61,.65); }
+
+  @media (max-width: 560px) {
+    .details { grid-template-columns: repeat(2, 1fr); }
+    .body, .actions { padding-left: 20px; padding-right: 20px; }
+    .pass-top { padding: 20px; }
+    .hint, .q-body { margin-left: 0; }
+    .stub { padding: 16px 20px 20px; }
+    .stub p { display: none; }
+    .airline .tag { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .cloud { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cloud" style="top:8%;  width:160px; height:44px; animation-duration:70s; animation-delay:-20s"></div>
+<div class="cloud" style="top:30%; width:110px; height:32px; animation-duration:55s; animation-delay:-40s; opacity:.6"></div>
+<div class="cloud" style="top:58%; width:200px; height:52px; animation-duration:90s; animation-delay:-5s;  opacity:.7"></div>
+<div class="cloud" style="top:80%; width:130px; height:36px; animation-duration:65s; animation-delay:-50s; opacity:.5"></div>
+
+<main class="pass" id="pass">
+  <header class="pass-top">
+    <div class="airline">
+      <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Feedback Airways</span>
+      <span class="tag">Boarding pass</span>
+    </div>
+
+    <div class="route" aria-label="Your progress through the form">
+      <div class="code">NEW<small>Day 1</small></div>
+      <div class="track">
+        <div class="done" id="trackDone"></div>
+        <div class="plane" id="plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+      </div>
+      <div class="code to">PRO<small>Month 4</small></div>
+    </div>
+
+    <div class="details">
+      <div><span>Passenger</span><b>You (anonymous)</b></div>
+      <div><span>Flight</span><b>FB 004</b></div>
+      <div><span>Boarding time</span><b>~3 min</b></div>
+      <div><span>Gate closes</span><b id="gateCloses">9 Jan</b></div>
+    </div>
+  </header>
+
+  <div class="perf" aria-hidden="true"></div>
+
+  <div class="body">
+    <div class="intro-wrap">
+      <h1>Now boarding: my 4-month <mark>feedback</mark> flight</h1>
+      <p class="intro">
+        Hi! I'm Ingmar. I joined Reaktor about four months ago, which means it's time for my
+        <em>Onboarding Reflection Point</em> (a real meeting with a real name). Before it, I'm collecting
+        feedback from people I've flown with. A few questions, about three minutes, no names.
+        Please don't sugarcoat it: honest feedback is the only in-flight meal I actually want.
+      </p>
+    </div>
+
+    <form id="form" novalidate>
+      <fieldset class="q">
+        <div class="q-head"><span class="q-num">01</span><legend class="q-title">Which flight were we on together?</legend></div>
+        <p class="hint">Pick the project where we worked together.</p>
+        <div class="q-body chips">
+          <label class="chip"><input type="radio" name="flight" value="aero"><span>🛩️ Aero</span></label>
+          <label class="chip"><input type="radio" name="flight" value="ife"><span>📺 IFE <small>(yes, in-flight entertainment)</small></span></label>
+          <label class="chip"><input type="radio" name="flight" value="other"><span>🧭 Somewhere else at Reaktor</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <div class="q-head"><span class="q-num">02</span><legend class="q-title">How was the flight, overall?</legend></div>
+        <p class="hint">One tap. No turbulence in this question, promise.</p>
+        <div class="q-body">
+          <div class="vibes">
+            <label class="vibe" title="I'd have jumped out"><input type="radio" name="vibe" value="1" data-say="I'd have jumped out. Noted, and ouch."><span>🪂</span></label>
+            <label class="vibe" title="Peanuts. It was fine."><input type="radio" name="vibe" value="2" data-say="Peanuts. It was fine. Room to grow!"><span>🥜</span></label>
+            <label class="vibe" title="Smooth cruising"><input type="radio" name="vibe" value="3" data-say="Smooth cruising. Solid, steady flying."><span>✈️</span></label>
+            <label class="vibe" title="Surprise upgrade"><input type="radio" name="vibe" value="4" data-say="Surprise upgrade to business class!"><span>🥂</span></label>
+            <label class="vibe" title="Left the atmosphere"><input type="radio" name="vibe" value="5" data-say="We left the atmosphere. Houston, thank you."><span>🚀</span></label>
+          </div>
+          <div class="captain" id="captain" aria-live="polite">Waiting for your rating…</div>
+        </div>
+      </fieldset>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">03</span><label class="q-title" for="keep">🧳 Carry-on: what should I definitely keep packing?</label></div>
+        <p class="hint">Something I do well, or a situation where I'm at my best.</p>
+        <div class="q-body">
+          <textarea id="keep" name="keep" rows="1" placeholder="e.g. “The way you…”"></textarea>
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">04</span><label class="q-title" for="turbulence">🌀 Turbulence report: what should I do differently?</label></div>
+        <p class="hint">A skill to develop, a habit to drop, a moment that felt off. The seatbelt sign is on, so be honest. I can take it.</p>
+        <div class="q-body">
+          <textarea id="turbulence" name="turbulence" rows="1" placeholder="e.g. “Next time, try…”"></textarea>
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">05</span><label class="q-title" for="blackbox">📦 Black box: anything else for the record? <span class="optional">optional</span></label></div>
+        <p class="hint">One piece of advice, a misunderstanding we never sorted out, a moment that stuck with you, or simply your best aviation pun.</p>
+        <div class="q-body">
+          <textarea id="blackbox" name="blackbox" class="big" rows="4" placeholder="The black box records everything…"></textarea>
+          <div class="altimeter"><span class="bar"><i id="altBar"></i></span><span id="altText">On the ground</span></div>
+        </div>
+      </div>
+
+      <p class="small-print">
+        🕶️ <b>No names, no emails, no tracking.</b> Your answers go to me and my onboarding lead at Reaktor,
+        and we'll read them together in January.
+      </p>
+
+      <div class="actions" style="padding-left:0;padding-right:0">
+        <button class="land" type="submit" id="land">🛬 Land the plane</button>
+        <p class="error" id="error" role="alert"></p>
+      </div>
+    </form>
+
+    <section class="landed" aria-live="polite">
+      <div class="stamp">Landed ✓</div>
+      <h2>Touchdown! Thanks for flying feedback.</h2>
+      <p>Your answers are safely in the black box. This genuinely helps me get better at this job.</p>
+      <p class="fine">Please remain seated until the captain has turned off the seatbelt sign.<br>(Or just close this tab. That works too.)</p>
+    </section>
+  </div>
+
+  <div class="stub" aria-hidden="true">
+    <div class="barcode"></div>
+    <p>FB 004 · Seat: anonymous<br>No names · No refunds · Free puns</p>
+  </div>
+</main>
+
+<p class="footer">Built with a suspicious number of aviation puns.</p>
+
+<script>
+  // ---- Fill these in once the hidden Google Form exists ----
+  const CONFIG = {
+    // e.g. "https://docs.google.com/forms/d/e/1FAIpQL.../formResponse"
+    formAction: "https://docs.google.com/forms/d/e/1FAIpQLSdaGG7ZVrPKg9NuF3K3K4JE3gvURRUUO1jxvuGq-KNBQJAaTg/formResponse",
+    // Google Form field ids, e.g. "entry.123456789"
+    entries: {
+      flight: "entry.650956598",
+      vibe: "entry.1945828250",
+      keep: "entry.2062204993",
+      turbulence: "entry.6181798",
+      blackbox: "entry.585828640",
+    },
+    gateCloses: "9 Jan",
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const form = $("#form");
+  const pass = $("#pass");
+  const plane = $("#plane");
+  $("#gateCloses").textContent = CONFIG.gateCloses;
+
+  // Pre-select the project from the link: ?flight=aero
+  const params = new URLSearchParams(location.search);
+  for (const name of ["flight"]) {
+    const v = params.get(name);
+    const input = v && form.querySelector(`input[name="${name}"][value="${CSS.escape(v)}"]`);
+    if (input) input.checked = true;
+  }
+
+  // Auto-grow text fields
+  const grow = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; };
+  form.querySelectorAll("textarea").forEach((t) => {
+    t.addEventListener("input", () => { grow(t); progress(); });
+    grow(t);
+  });
+
+  // Captain's comment on the rating
+  form.querySelectorAll('input[name="vibe"]').forEach((r) =>
+    r.addEventListener("change", () => { $("#captain").textContent = r.dataset.say; })
+  );
+
+  // Black box altimeter
+  const altSteps = [
+    [0, "On the ground"],
+    [1, "Taxiing…"],
+    [40, "Climbing ⬆️"],
+    [150, "Cruising altitude ☁️"],
+    [400, "Long-haul. Snacks are being served 🥨"],
+  ];
+  $("#blackbox").addEventListener("input", (e) => {
+    const n = e.target.value.trim().length;
+    let label = altSteps[0][1];
+    for (const [min, text] of altSteps) if (n >= min) label = text;
+    $("#altText").textContent = label;
+    $("#altBar").style.width = Math.min(100, (n / 400) * 100) + "%";
+  });
+
+  // Plane moves along the route as the form fills up
+  const value = (name) => {
+    const el = form.elements[name];
+    return (el.value || "").trim();
+  };
+  const fields = ["flight", "vibe", "keep", "turbulence", "blackbox"];
+  let lastDone = -1;
+  function progress() {
+    const done = fields.filter((f) => value(f)).length;
+    const pct = (done / fields.length) * 92;
+    plane.style.left = pct + "%";
+    $("#trackDone").style.width = pct + "%";
+    if (done !== lastDone && lastDone !== -1) {
+      plane.classList.remove("wobble"); void plane.offsetWidth; plane.classList.add("wobble");
+    }
+    lastDone = done;
+  }
+  form.addEventListener("change", progress);
+  progress();
+
+  // Submit
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#error");
+    err.textContent = "";
+    if (!value("keep") && !value("turbulence") && !value("blackbox")) {
+      err.textContent = "Can't take off with an empty plane. Add at least one written answer above. 🧳";
+      err.classList.remove("shake"); void err.offsetWidth; err.classList.add("shake");
+      return;
+    }
+    const answers = Object.fromEntries(fields.map((f) => [f, value(f)]));
+    const btn = $("#land");
+    btn.disabled = true;
+    btn.textContent = "🛬 Lowering the landing gear…";
+
+    try {
+      if (CONFIG.formAction) {
+        const body = new URLSearchParams();
+        for (const [k, v] of Object.entries(answers)) if (CONFIG.entries[k]) body.append(CONFIG.entries[k], v);
+        // Google does not let other sites read its reply, so this cannot confirm delivery.
+        await fetch(CONFIG.formAction, { method: "POST", mode: "no-cors", body });
+      } else {
+        console.info("Prototype: no Google Form set yet. Would send:", answers);
+        await new Promise((r) => setTimeout(r, 700));
+      }
+      plane.style.left = "100%";
+      $("#trackDone").style.width = "100%";
+      setTimeout(() => {
+        pass.classList.add("is-landed");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        confetti();
+      }, 500);
+    } catch (x) {
+      btn.disabled = false;
+      btn.textContent = "🛬 Land the plane";
+      err.textContent = "Radio trouble: the answers didn't go through. Check your connection and try again.";
+    }
+  });
+
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bits = ["✈️", "☁️", "🥨", "🎉", "🧳", "⭐"];
+    for (let i = 0; i < 36; i++) {
+      const s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = bits[i % bits.length];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+      s.style.animationDelay = Math.random() * 0.8 + "s";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 5200);
+    }
+  }
+</script>
+</body>
+</html>
