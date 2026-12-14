@@ -155,8 +155,17 @@
     box-shadow: 3px 3px 0 var(--ink);
     transition: box-shadow .15s ease;
   }
-  textarea::placeholder { color: #9aa1b5; }
-  textarea:focus { outline: none; box-shadow: 5px 5px 0 var(--tomato); }
+  input.text {
+    display: block; width: 100%;
+    font: 400 17px/1.45 "Bricolage Grotesque", sans-serif; color: var(--ink);
+    background: #fff; border: 2px solid var(--ink); border-radius: 14px;
+    padding: 12px 14px; box-shadow: 3px 3px 0 var(--ink);
+    transition: box-shadow .15s ease;
+  }
+  textarea::placeholder, input.text::placeholder { color: #9aa1b5; }
+  textarea:focus, input.text:focus { outline: none; box-shadow: 5px 5px 0 var(--tomato); }
+  .q.guestbook { background: #fff3d6; border: 2px dashed var(--sun); border-radius: 18px; padding: 18px 18px 20px; }
+  .q.guestbook .hint, .q.guestbook .q-body { margin-left: 37px; }
   textarea.big { min-height: 130px; }
 
   .altimeter { display: flex; align-items: center; gap: 10px; margin-top: 10px; font: 400 13px/1 var(--mono); color: var(--muted); }
@@ -202,6 +211,13 @@
   .landed { display: none; padding: 40px 28px 20px; text-align: center; }
   .pass.is-landed .landed { display: block; }
   .pass.is-landed form, .pass.is-landed .intro-wrap { display: none; }
+  .noticket { display: none; padding: 30px 0 10px; text-align: center; }
+  .pass.no-ticket .noticket { display: block; }
+  .pass.no-ticket form, .pass.no-ticket .intro-wrap { display: none; }
+  .noticket .stamp { color: var(--muted); border-color: var(--muted); }
+  .noticket .fine { font: 400 13px/1.5 var(--mono); color: var(--muted); margin-top: 18px; }
+  .noticket h2 { font-size: 30px; margin: 0 0 10px; }
+  .noticket p { font-size: 18px; line-height: 1.5; margin: 0 auto 10px; max-width: 480px; }
   .stamp {
     display: inline-block; margin: 6px 0 22px;
     font: 800 38px/1 "Bricolage Grotesque", sans-serif; letter-spacing: .02em; text-transform: uppercase;
@@ -219,6 +235,7 @@
   .footer { position: relative; z-index: 1; text-align: center; margin-top: 26px; font: 400 12px/1.5 var(--mono); color: rgba(20,33,61,.65); }
 
   @media (max-width: 560px) {
+    .q.guestbook .hint, .q.guestbook .q-body { margin-left: 0; }
     .details { grid-template-columns: repeat(2, 1fr); }
     .body, .actions { padding-left: 20px; padding-right: 20px; }
     .pass-top { padding: 20px; }
@@ -257,7 +274,7 @@
     </div>
 
     <div class="details">
-      <div><span>Passenger</span><b>You (anonymous)</b></div>
+      <div><span>Passenger</span><b>Anonymous (or not)</b></div>
       <div><span>Flight</span><b>FB 004</b></div>
       <div><span>Boarding time</span><b>~3 min</b></div>
       <div><span>Gate closes</span><b id="gateCloses">9 Jan</b></div>
@@ -272,7 +289,7 @@
       <p class="intro">
         Hi! I'm Ingmar. I joined Reaktor about four months ago, which means it's time for my
         <em>Onboarding Reflection Point</em> (a real meeting with a real name). Before it, I'm collecting
-        feedback from people I've flown with. A few questions, about three minutes, no names.
+        feedback from people I've flown with. A few questions, about three minutes, names optional.
         Please don't sugarcoat it: honest feedback is the only in-flight meal I actually want.
       </p>
     </div>
@@ -328,8 +345,16 @@
         </div>
       </div>
 
+      <div class="q guestbook">
+        <div class="q-head"><span class="q-num">06</span><label class="q-title" for="name">🏷️ Sign the guestbook? <span class="optional">totally optional</span></label></div>
+        <p class="hint"><b>Not required at all.</b> Leave it empty and you stay anonymous, which is completely fine. But if you'd like me to know who wrote this, add anything you like: a nickname, your real name, your Slack handle, your pilot call sign…</p>
+        <div class="q-body">
+          <input class="text" type="text" id="name" name="name" maxlength="80" autocomplete="off" placeholder="e.g. Maverick, @yourslackname, or leave it empty">
+        </div>
+      </div>
+
       <p class="small-print">
-        🕶️ <b>No names, no emails, no tracking.</b> Your answers go to me and my onboarding lead at Reaktor,
+        🕶️ <b>No emails, no tracking, and no name unless you sign the guestbook.</b> Your answers go to me and my onboarding lead at Reaktor,
         and we'll read them together in January.
       </p>
 
@@ -338,6 +363,13 @@
         <p class="error" id="error" role="alert"></p>
       </div>
     </form>
+
+    <section class="noticket">
+      <div class="stamp">No ticket</div>
+      <h2>This flight needs a boarding pass.</h2>
+      <p>Please use the exact link Ingmar sent you: it carries your ticket code. If it got cut off when you copied it, ask Ingmar for a fresh one.</p>
+      <p class="fine">Landed here by accident? Hi! 👋 Nothing to see, just aviation puns.</p>
+    </section>
 
     <section class="landed" aria-live="polite">
       <div class="stamp">Landed ✓</div>
@@ -349,7 +381,7 @@
 
   <div class="stub" aria-hidden="true">
     <div class="barcode"></div>
-    <p>FB 004 · Seat: anonymous<br>No names · No refunds · Free puns</p>
+    <p>FB 004 · Seat: anonymous by default<br>Names optional · No refunds · Free puns</p>
   </div>
 </main>
 
@@ -367,6 +399,15 @@
       keep: "entry.2062204993",
       turbulence: "entry.6181798",
       blackbox: "entry.585828640",
+      name: "entry.559389008",
+      key: "entry.1923724682",
+    },
+    // SHA-256 of each ticket code in the links, mapped to the project it pre-selects.
+    // The codes themselves are only in the links Ingmar sends.
+    tickets: {
+      "9f3e908a98b77dac38ed75fb123ba73d722b32d3f9f8f460f72ba31216290ce5": "aero",
+      "3fb06ff53625f7937f277df67efb2dea46c0d2bf982abc1ce940c331fb1728d7": "ife",
+      "197718f085e9fc907503e9758e7c9d7b532bf08c9efe26008d1d80846a5f9a76": "other",
     },
     gateCloses: "9 Jan",
   };
@@ -377,13 +418,24 @@
   const plane = $("#plane");
   $("#gateCloses").textContent = CONFIG.gateCloses;
 
-  // Pre-select the project from the link: ?flight=aero
+  // Ticket check: the link carries ?k=<code>. Unknown or missing code shows the "no ticket" screen.
   const params = new URLSearchParams(location.search);
-  for (const name of ["flight"]) {
-    const v = params.get(name);
-    const input = v && form.querySelector(`input[name="${name}"][value="${CSS.escape(v)}"]`);
-    if (input) input.checked = true;
+  const ticket = (params.get("k") || "").trim().toLowerCase();
+  let ticketOk = false;
+  async function checkTicket() {
+    let flight = null;
+    if (ticket && window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ticket));
+      const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      flight = CONFIG.tickets[hex] || null;
+    }
+    if (!flight) { pass.classList.add("no-ticket"); return; }
+    ticketOk = true;
+    const input = form.querySelector(`input[name="flight"][value="${CSS.escape(flight)}"]`);
+    if (input && flight !== "other") input.checked = true;
+    progress();
   }
+  checkTicket();
 
   // Auto-grow text fields
   const grow = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; };
@@ -443,7 +495,10 @@
       err.classList.remove("shake"); void err.offsetWidth; err.classList.add("shake");
       return;
     }
+    if (!ticketOk) { pass.classList.add("no-ticket"); return; }
     const answers = Object.fromEntries(fields.map((f) => [f, value(f)]));
+    answers.name = value("name");
+    answers.key = ticket;
     const btn = $("#land");
     btn.disabled = true;
     btn.textContent = "🛬 Lowering the landing gear…";
