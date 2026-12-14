@@ -164,8 +164,6 @@
   }
   textarea::placeholder, input.text::placeholder { color: #9aa1b5; }
   textarea:focus, input.text:focus { outline: none; box-shadow: 5px 5px 0 var(--tomato); }
-  .q.guestbook { background: #fff3d6; border: 2px dashed var(--sun); border-radius: 18px; padding: 18px 18px 20px; }
-  .q.guestbook .hint, .q.guestbook .q-body { margin-left: 37px; }
   textarea.big { min-height: 130px; }
 
   .altimeter { display: flex; align-items: center; gap: 10px; margin-top: 10px; font: 400 13px/1 var(--mono); color: var(--muted); }
@@ -235,7 +233,6 @@
   .footer { position: relative; z-index: 1; text-align: center; margin-top: 26px; font: 400 12px/1.5 var(--mono); color: rgba(20,33,61,.65); }
 
   @media (max-width: 560px) {
-    .q.guestbook .hint, .q.guestbook .q-body { margin-left: 0; }
     .details { grid-template-columns: repeat(2, 1fr); }
     .body, .actions { padding-left: 20px; padding-right: 20px; }
     .pass-top { padding: 20px; }
@@ -274,7 +271,7 @@
     </div>
 
     <div class="details">
-      <div><span>Passenger</span><b>Anonymous (or not)</b></div>
+      <div><span>Passenger</span><b>You (anonymous)</b></div>
       <div><span>Flight</span><b>FB 004</b></div>
       <div><span>Boarding time</span><b>~3 min</b></div>
       <div><span>Gate closes</span><b id="gateCloses">9 Jan</b></div>
@@ -289,7 +286,7 @@
       <p class="intro">
         Hi! I'm Ingmar. I joined Reaktor about four months ago, which means it's time for my
         <em>Onboarding Reflection Point</em> (a real meeting with a real name). Before it, I'm collecting
-        feedback from people I've flown with. A few questions, about three minutes, names optional.
+        feedback from people I've flown with. A few questions, about three minutes, no names.
         Please don't sugarcoat it: honest feedback is the only in-flight meal I actually want.
       </p>
     </div>
@@ -344,16 +341,8 @@
         </div>
       </div>
 
-      <div class="q guestbook">
-        <div class="q-head"><span class="q-num">06</span><label class="q-title" for="name">🏷️ Sign the guestbook? <span class="optional">totally optional</span></label></div>
-        <p class="hint"><b>Not required at all.</b> Leave it empty and you stay anonymous, which is completely fine. But if you'd like me to know who wrote this, add anything you like: a nickname, your real name, your Slack handle, your pilot call sign…</p>
-        <div class="q-body">
-          <input class="text" type="text" id="name" name="name" maxlength="80" autocomplete="off" placeholder="e.g. Maverick, @yourslackname, or leave it empty">
-        </div>
-      </div>
-
       <p class="small-print">
-        🕶️ <b>No emails, no tracking, and no name unless you sign the guestbook.</b> Your answers go to me and my onboarding lead at Reaktor,
+        🕶️ <b>No names, no emails, no tracking.</b> Your answers go to me and my onboarding lead at Reaktor,
         and we'll read them together in January.
       </p>
 
@@ -380,7 +369,7 @@
 
   <div class="stub" aria-hidden="true">
     <div class="barcode"></div>
-    <p>FB 004 · Seat: anonymous by default<br>Names optional · No refunds · Free puns</p>
+    <p>FB 004 · Seat: anonymous<br>No names · No refunds · Free puns</p>
   </div>
 </main>
 
@@ -398,7 +387,6 @@
       keep: "entry.2062204993",
       turbulence: "entry.6181798",
       blackbox: "entry.585828640",
-      name: "entry.559389008",
       key: "entry.1923724682",
     },
     // SHA-256 of each ticket code in the links, mapped to the project it pre-selects.
@@ -430,7 +418,7 @@
     if (!flight) { pass.classList.add("no-ticket"); return; }
     ticketOk = true;
     const input = form.querySelector(`input[name="flight"][value="${CSS.escape(flight)}"]`);
-    if (input && flight !== "other") input.checked = true;
+    if (input) input.checked = true;
     progress();
   }
   checkTicket();
@@ -495,7 +483,6 @@
     }
     if (!ticketOk) { pass.classList.add("no-ticket"); return; }
     const answers = Object.fromEntries(fields.map((f) => [f, value(f)]));
-    answers.name = value("name");
     answers.key = ticket;
     const btn = $("#land");
     btn.disabled = true;
