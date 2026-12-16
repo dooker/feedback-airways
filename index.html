@@ -484,11 +484,11 @@
     if (!ticketOk) { pass.classList.add("no-ticket"); return; }
     const answers = Object.fromEntries(fields.map((f) => [f, value(f)]));
     answers.key = ticket;
-    // Send the rating with its meaning, e.g. "4 🥂 Surprise upgrade", so the Sheet reads on its own.
+    // Send the rating with its meaning, e.g. "🥂 Surprise upgrade", so the Sheet reads on its own.
     const vibeInput = form.querySelector('input[name="vibe"]:checked');
     if (vibeInput) {
       const label = vibeInput.closest("label");
-      answers.vibe = `${vibeInput.value} ${label.querySelector("span").textContent} ${label.title}`;
+      answers.vibe = `${label.querySelector("span").textContent} ${label.title}`;
     }
     const btn = $("#land");
     btn.disabled = true;
